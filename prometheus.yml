@@ -1,0 +1,21 @@
+# ============================================================
+# prometheus.yml — Configuration de Prometheus
+#
+# Ce fichier indique à Prometheus quoi scraper et à quelle fréquence.
+# Placer ce fichier dans le répertoire d'installation de Prometheus.
+# ============================================================
+
+global:
+  # Intervalle de collecte des métriques : toutes les 5 secondes
+  scrape_interval: 5s
+
+scrape_configs:
+  # Job de supervision de l'application Spring Boot
+  - job_name: 'spring-boot-app'
+    # Chemin de l'endpoint Prometheus (Spring Actuator)
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      # Adresse de l'application Spring Boot
+      # En Docker : host.docker.internal:8080
+      # En local  : localhost:8080
+      - targets: ['host.docker.internal:8080']

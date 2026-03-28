@@ -1,0 +1,42 @@
+# ============================================================
+# alert-rules.yml — Règles d'alertes Prometheus
+#
+# Déclare des alertes déclenchées automatiquement si les
+# conditions PromQL sont vérifiées pendant la durée "for".
+# ============================================================
+
+groups:
+  - name: spring-alerts
+    rules:
+
+      # Alerte : application hors service
+      - alert: ApplicationDown
+        # Se déclenche si le job "spring-boot-app" n'a aucun processus UP
+        expr: up{job="spring-boot-app"} == 0
+        # Doit persister 10 secondes avant de déclencher
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Application Spring Boot indisponible"
+          description: "Le service spring-boot-app ne répond plus depuis 10s."
+
+      # Alerte : latence élevée (> 2s de temps moyen de réponse)
+      - alert: HighLatency
+        expr: rate(http_server_requests_seconds_sum[1m]) / rate(http_server_requests_seconds_count[1m]) > 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latence élevée détectée"
+          description: "Le temps moyen de réponse dépasse 2 secondes depuis 1 minute."
+
+      # Alerte : utilisation mémoire JVM > 500MB
+      - alert: HighMemoryUsage
+        expr: jvm_memory_used_bytes{area="heap"} > 500000000
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Utilisation mémoire JVM élevée"
+          description: "La mémoire heap JVM dépasse 500MB."

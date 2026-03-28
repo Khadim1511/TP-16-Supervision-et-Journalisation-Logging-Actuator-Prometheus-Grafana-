@@ -1,0 +1,44 @@
+version: '3.8'
+
+# ============================================================
+# docker-compose.yml — Stack complète de supervision
+#
+# Lance 3 services en un seul : docker-compose up -d
+#   - app        : application Spring Boot (port 8080)
+#   - prometheus : collecte les métriques   (port 9090)
+#   - grafana    : visualise les métriques  (port 3000)
+# ============================================================
+
+services:
+
+  # Application Spring Boot
+  app:
+    image: spring-monitoring:1.0
+    ports:
+      - "8080:8080"
+    # Permet à Prometheus d'atteindre l'app via host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Prometheus — collecte les métriques toutes les 5s
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      # Monte le fichier de config Prometheus dans le conteneur
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      # Monte les règles d'alertes
+      - ./alert-rules.yml:/etc/prometheus/alert-rules.yml
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  # Grafana — visualisation des métriques
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    # Variables d'environnement pour la connexion initiale
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
